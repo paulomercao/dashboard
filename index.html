@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard | Madres en Chile — Edad, Tiempo, y Uso de Móvil</title>
+  <style>
+    :root{
+      --bg:#0f172a;      /* slate-900 */
+      --panel:#111827;   /* gray-900 */
+      --muted:#94a3b8;   /* slate-400 */
+      --text:#e5e7eb;    /* gray-200 */
+      --brand:#7c3aed;   /* violet-600 */
+      --accent:#22d3ee;  /* cyan-400 */
+      --ok:#10b981;      /* emerald-500 */
+      --warn:#f59e0b;    /* amber-500 */
+      --danger:#ef4444;  /* red-500 */
+      --card:#0b1224;    /* darker */
+      --chip:#1f2937;    /* gray-800 */
+      --link:#60a5fa;    /* blue-400 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% -10%, rgba(124,58,237,.25), transparent 60%),
+                  radial-gradient(1000px 700px at 100% 10%, rgba(96,165,250,.2), transparent 50%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:var(--link); text-decoration:none}
+    a:hover{text-decoration:underline}
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.6));
+      border-bottom:1px solid rgba(148,163,184,.15);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px 20px}
+    .title{display:flex; gap:16px; align-items:center}
+    .logo{
+      width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--brand),var(--accent));
+      display:grid; place-items:center; font-weight:800; color:#fff; box-shadow:0 8px 30px rgba(124,58,237,.45);
+    }
+    .subtitle{color:var(--muted); font-size:14px}
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px}
+    .card{
+      background: linear-gradient(180deg, rgba(17,24,39,.9), rgba(11,18,36,.95));
+      border:1px solid rgba(148,163,184,.12); border-radius:16px; padding:16px; box-shadow: 0 6px 20px rgba(2,6,23,.35);
+    }
+    .kpi{display:flex; flex-direction:column; gap:6px}
+    .kpi h3{font-size:14px; margin:0; color:var(--muted)}
+    .kpi .value{font-size:28px; font-weight:800; letter-spacing:.2px}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:var(--chip); color:#cbd5e1; font-size:12px}
+    .row{display:flex; justify-content:space-between; align-items:center}
+    .footer{color:var(--muted); font-size:12px}
+    .chip{padding:2px 8px; border-radius:999px; background:rgba(124,58,237,.16); color:#e9d5ff; font-size:12px; margin-left:6px}
+    .src{font-size:12px; color:var(--muted); margin-top:8px}
+    .src a{color:#93c5fd}
+    .section-title{font-size:16px; font-weight:700; margin:0 0 8px}
+    .note{font-size:12px; color:#cbd5e1}
+    .btn{
+      display:inline-flex; align-items:center; gap:8px; background:var(--brand); color:white; border:none; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700;
+      box-shadow:0 8px 30px rgba(124,58,237,.45);
+    }
+    .btn.alt{background:var(--accent); color:#0b1224; box-shadow:0 8px 30px rgba(34,211,238,.35)}
+    .cols-3{grid-column: span 3}
+    .cols-4{grid-column: span 4}
+    .cols-6{grid-column: span 6}
+    .cols-8{grid-column: span 8}
+    .cols-12{grid-column: span 12}
+    @media (max-width: 980px){
+      .grid{grid-template-columns: repeat(6,1fr)}
+      .cols-8{grid-column: span 6}
+      .cols-6{grid-column: span 6}
+      .cols-4{grid-column: span 6}
+      .cols-3{grid-column: span 3}
+      .cols-12{grid-column: span 6}
+    }
+    @media (max-width: 640px){
+      .grid{grid-template-columns: repeat(1,1fr)}
+      .cols-8,.cols-6,.cols-4,.cols-3,.cols-12{grid-column: span 1}
+    }
+    .bar{height:12px; background:#1f2937; border-radius:8px; overflow:hidden}
+    .bar > span{display:block; height:100%; background:linear-gradient(90deg,var(--brand),var(--accent));}
+    .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:#cbd5e1}
+    .legend .dot{width:10px; height:10px; border-radius:2px; display:inline-block; margin-right:6px}
+    .legend .c1{background:#7c3aed}
+    .legend .c2{background:#22d3ee}
+    .legend .c3{background:#10b981}
+    .legend .c4{background:#f59e0b}
+    .legend .c5{background:#ef4444}
+    .flex{display:flex; gap:12px; align-items:center}
+    .code{background:#0a0f1e; border:1px solid rgba(148,163,184,.14); padding:10px; border-radius:10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size:12px; color:#d1d5db}
+    .table{width:100%; border-collapse:separate; border-spacing:0 8px; font-size:14px}
+    .table th{color:#cbd5e1; font-weight:600; text-align:left; padding:8px}
+    .table td{padding:10px; background:#0b1224; border:1px solid rgba(148,163,184,.1)}
+    .table tr td:first-child{border-radius:10px 0 0 10px}
+    .table tr td:last-child{border-radius:0 10px 10px 0}
+    .badge{padding:2px 8px; border-radius:8px; background:#1e293b; font-size:11px; color:#93c5fd}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap title">
+      <div class="logo" aria-hidden>TK</div>
+      <div>
+        <h1 style="margin:0; font-size:20px">Dashboard — Madres en Chile: Edad, Uso del Tiempo y Móvil</h1>
+        <div class="subtitle">Fuentes oficiales (INE) y académicas (Scielo, UAI/GfK). <span class="chip">Actualizado: 1&nbsp;sep&nbsp;2025</span></div>
+      </div>
+      <div style="margin-left:auto" class="flex">
+        <button class="btn" id="btnCopiar">📋 Copiar citas</button>
+        <button class="btn alt" id="btnModo">🌗 Modo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="margin-top:16px">
+    <!-- KPIs principales -->
+    <section class="grid" aria-label="Indicadores clave">
+      <article class="card cols-4 kpi">
+        <div class="row">
+          <h3>Edad media al parto (Chile, 2023)</h3>
+          <span class="badge">INE</span>
+        </div>
+        <div class="value">≈ 30 años</div>
+        <div class="src">Fuente: INE, <a target="_blank" rel="noopener" href="https://www.ine.gob.cl/docs/default-source/nacimientos-matrimonios-y-defunciones/publicaciones-y-anuarios/anuarios-de-estad%C3%ADsticas-vitales/estad%C3%ADsticas-vitales-cifras-provisionales-2023.pdf">Estadísticas Vitales 2023 (provisorias)</a>.</div>
+      </article>
+
+      <article class="card cols-4 kpi">
+        <div class="row">
+          <h3>Madres con hijos en básica (estimado)</h3>
+          <span class="badge">Cálculo con INE</span>
+        </div>
+        <div class="value">≈ 36–43 años</div>
+        <div class="src">Supone edad media al parto ≈30 (INE 2023) + edad del hijo/a 6–13.</div>
+      </article>
+
+      <article class="card cols-4 kpi">
+        <div class="row">
+          <h3>Relación intensa con celular</h3>
+          <span class="badge">GfK Chile3D</span>
+        </div>
+        <div class="value">≈ 24&nbsp;%</div>
+        <div class="src">Población general; ver <a target="_blank" rel="noopener" href="https://www.gfk.com/hubfs/Brouchure_CHILE3D2023.pdf">Chile3D 2023</a>.</div>
+      </article>
+    </section>
+
+    <!-- Estimador de edad actual de madres con hijos en básica -->
+    <section class="grid" style="margin-top:16px" aria-label="Estimador">
+      <article class="card cols-8">
+        <h2 class="section-title">Estimador: edad actual de madres con hijos en educación básica</h2>
+        <p class="note">Supuesto simple: edad media materna al parto = 30 años (INE 2023). Mueve el control para ver la edad estimada de la madre según la edad del hijo/a.</p>
+        <div style="display:flex; gap:16px; align-items:center; margin-top:12px">
+          <label for="edadHijo">Edad del hijo/a: <strong><span id="edadHijoLbl">6</span> años</strong></label>
+          <input id="edadHijo" type="range" min="6" max="13" value="6" />
+          <div class="pill">Edad estimada madre: <strong><span id="edadMadreLbl">36</span> años</strong></div>
+        </div>
+        <div class="src">Notas: Rango típico de básica en Chile: 6–13 años. Este es un ejercicio referencial, no un dato observado.</div>
+      </article>
+      <article class="card cols-4">
+        <h2 class="section-title">Distribución etaria de nacimientos (referencia)</h2>
+        <div id="bars" aria-label="Barras de distribución" style="display:flex; flex-direction:column; gap:10px; margin-top:8px"></div>
+        <div class="legend">
+          <span><span class="dot c1"></span>30–34: 29,3%</span>
+          <span><span class="dot c2"></span>25–29: 26,3%</span>
+          <span><span class="dot c3"></span>35–39: 18,4%</span>
+        </div>
+        <div class="src">Fuente: Observatorio de Datos UAI (análisis de INE 2023): <a target="_blank" rel="noopener" href="https://observatoriodedatos.uai.cl/2025/05/29/facts-que-dicen-los-datos-sobre-la-crisis-de-natalidad-en-chile/">Facts: crisis de natalidad</a>.</div>
+      </article>
+    </section>
+
+    <!-- Uso del tiempo (ENUT) -->
+    <section class="grid" style="margin-top:16px" aria-label="Uso del teléfono móvil">
+      <article class="card cols-12">
+        <h2 class="section-title">Uso del teléfono móvil — evidencia disponible</h2>
+        <ul style="margin:0 0 8px 18px; line-height:1.6">
+          <li><strong>Madres y dispositivos en crianza (cualitativo):</strong> estudio en Scielo identifica usos frecuentes (educación y entretención) entre <em>madres de niños &lt; 5 años</em>. No hay horas promedio por edad. <a target="_blank" rel="noopener" href="https://www.scielo.cl/scielo.php?pid=S0718-50652024000100221&script=sci_arttext&tlng=es">Ver Scielo (2024)</a>.</li>
+          <li><strong>Uso general de smartphones (Chile3D):</strong> en la población general, <em>24% relación intensa</em>, <em>46% media</em> y <em>30% baja</em>. <a target="_blank" rel="noopener" href="https://www.gfk.com/hubfs/Brouchure_CHILE3D2023.pdf">Ficha GfK Chile3D 2023</a> · <a target="_blank" rel="noopener" href="https://www.tourinnovacion.cl/actualidad/como-es-la-relacion-de-las-y-los-chilenos-con-su-celular/">Síntesis</a>.</li>
+        </ul>
+        <p class="note">No existe (público/abierto) un dato de <em>minutos diarios</em> de uso del celular segmentado específicamente en “madres 36–43”. Se incluyen evidencias cualitativas y referencias de población general.</p>
+      </article>
+    </section>
+
+    <!-- Tabla de fuentes -->
+    <section class="grid" style="margin-top:16px" aria-label="Fuentes">
+      <article class="card cols-12">
+        <h2 class="section-title">Fuentes y enlaces (clic para abrir)</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Ítem</th>
+              <th>Detalle</th>
+              <th>Enlace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>INE — Estadísticas Vitales 2023 (provisorias)</td>
+              <td>Documento oficial con cifras 2023 (edad materna, nacimientos, etc.).</td>
+              <td><a target="_blank" rel="noopener" href="https://www.ine.gob.cl/docs/default-source/nacimientos-matrimonios-y-defunciones/publicaciones-y-anuarios/anuarios-de-estad%C3%ADsticas-vitales/estad%C3%ADsticas-vitales-cifras-provisionales-2023.pdf">PDF</a></td>
+            </tr>
+            <tr>
+              <td>INE — Anuario de Estadísticas Vitales 2022</td>
+              <td>Cifras definitivas 2022; contexto general y metodología.</td>
+              <td><a target="_blank" rel="noopener" href="https://www.ine.gob.cl/docs/default-source/nacimientos-matrimonios-y-defunciones/publicaciones-y-anuarios/anuarios-de-estad%C3%ADsticas-vitales/anuario-de-estad%C3%ADsticas-vitales-2022.pdf">PDF</a></td>
+            </tr>
+            <tr>
+              <td>UAI — Observatorio de Datos</td>
+              <td>Distribución por edades maternas (29,3% en 30–34; 18,4% en 35–39).</td>
+              <td><a target="_blank" rel="noopener" href="https://observatoriodedatos.uai.cl/2025/05/29/facts-que-dicen-los-datos-sobre-la-crisis-de-natalidad-en-chile/">Artículo</a></td>
+            </tr>
+            <tr>
+              <td>UNAB / La Tercera — Maternidad tardía</td>
+              <td>47% de nacimientos en madres 30–39 (2021), con base en INE.</td>
+              <td><a target="_blank" rel="noopener" href="https://www.latercera.com/que-pasa/noticia/maternidad-tardia-una-realidad-en-chile-como-es-un-embarazo-cerca-de-los-40-anos/PAY4C3OH3BAKXABO4W6FRM55SM/">Nota</a></td>
+            </tr>
+            <tr>
+              <td>Scielo — Madres y móviles en crianza</td>
+              <td>Estudio cualitativo sobre prácticas y creencias (niños &lt; 5 años).</td>
+              <td><a target="_blank" rel="noopener" href="https://www.scielo.cl/scielo.php?pid=S0718-50652024000100221&script=sci_arttext&tlng=es">Artículo</a></td>
+            </tr>
+            <tr>
+              <td>GfK — Chile3D 2023</td>
+              <td>Brochure / metodología; indicadores de intensidad de uso (población general).</td>
+              <td>
+                <a target="_blank" rel="noopener" href="https://www.gfk.com/hubfs/Brouchure_CHILE3D2023.pdf">PDF</a> · 
+                <a target="_blank" rel="noopener" href="https://www.tourinnovacion.cl/actualidad/como-es-la-relacion-de-las-y-los-chilenos-con-su-celular/">Resumen</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+
+    <!-- Descargo de responsabilidad -->
+    <section class="grid" style="margin-top:16px">
+      <article class="card cols-12">
+        <h2 class="section-title">Notas metodológicas</h2>
+        <ul style="margin:0 0 8px 18px; line-height:1.6">
+          <li>La <strong>edad actual de las madres con hijos en básica</strong> se estima sumando la edad media al parto (≈30 años, INE 2023) + la edad del hijo/a (6–13). Es un <em>proxy</em> orientativo.</li>
+          <li>El <strong>uso del móvil</strong> no cuenta (públicamente) con un promedio en minutos/día segmentado en “madres 36–43”. Se incluyen evidencias cualitativas (Scielo) y de población general (GfK Chile3D) como contexto.</li>
+          <li>Todos los enlaces dirigen a fuentes públicas (INE, ministerios, universidades, revistas académicas y prensa que cita al INE).</li>
+        </ul>
+        <div class="footer">Hecho para investigación Proyecto de Integración.</div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // Modo claro/oscuro (solo cambia fondo y paneles sutilmente)
+    const btnModo = document.getElementById('btnModo');
+    let dark = true;
+    btnModo.addEventListener('click', () => {
+      dark = !dark;
+      document.body.style.background = dark
+        ? 'radial-gradient(1200px 800px at 10% -10%, rgba(124,58,237,.25), transparent 60%),\nradial-gradient(1000px 700px at 100% 10%, rgba(96,165,250,.2), transparent 50%),\nvar(--bg)'
+        : '#0f172a10';
+    });
+
+    // Estimador edad madre
+    const edadHijo = document.getElementById('edadHijo');
+    const lblHijo = document.getElementById('edadHijoLbl');
+    const lblMadre = document.getElementById('edadMadreLbl');
+    const EDAD_MEDIA_PARTO = 30; // INE 2023
+    edadHijo.addEventListener('input', () => {
+      lblHijo.textContent = edadHijo.value;
+      lblMadre.textContent = (+edadHijo.value + EDAD_MEDIA_PARTO).toString();
+    });
+
+    // Mini barras de distribución etaria (UAI/INE)
+    const distrib = [
+      {label:'30–34', p:29.3},
+      {label:'25–29', p:26.3},
+      {label:'35–39', p:18.4},
+    ];
+    const bars = document.getElementById('bars');
+    distrib.forEach((d,i)=>{
+      const wrap = document.createElement('div');
+      const row = document.createElement('div'); row.className='row';
+      const strong = document.createElement('strong'); strong.textContent = d.label;
+      const val = document.createElement('span'); val.textContent = d.p + '%';
+      row.append(strong,val);
+      const bar = document.createElement('div'); bar.className='bar';
+      const span = document.createElement('span'); span.style.width = d.p+'%';
+      span.style.background = i===0? '#7c3aed' : i===1? '#22d3ee' : '#10b981';
+      bar.append(span);
+      wrap.append(row,bar);
+      bars.append(wrap);
+    });
+
+    // Copiar citas
+    const citas = `Citas clave (copiar y pegar):
+
+- INE (2024). Estadísticas Vitales 2023 (cifras provisorias). URL: https://www.ine.gob.cl/docs/default-source/nacimientos-matrimonios-y-defunciones/publicaciones-y-anuarios/anuarios-de-estad%C3%ADsticas-vitales/estad%C3%ADsticas-vitales-cifras-provisionales-2023.pdf
+- INE (2025). Anuario de Estadísticas Vitales 2022 (definitivas). URL: https://www.ine.gob.cl/docs/default-source/nacimientos-matrimonios-y-defunciones/publicaciones-y-anuarios/anuarios-de-estad%C3%ADsticas-vitales/anuario-de-estad%C3%ADsticas-vitales-2022.pdf
+- Observatorio de Datos UAI (2025). Crisis de natalidad — distribución por edades maternas. URL: https://observatoriodedatos.uai.cl/2025/05/29/facts-que-dicen-los-datos-sobre-la-crisis-de-natalidad-en-chile/
+- La Tercera (2024). Maternidad tardía: 47% de nacimientos en madres 30–39 (INE). URL: https://www.latercera.com/que-pasa/noticia/maternidad-tardia-una-realidad-en-chile-como-es-un-embarazo-cerca-de-los-40-anos/PAY4C3OH3BAKXABO4W6FRM55SM/
+- Scielo Chile (2024). Creencias de madres chilenas sobre dispositivos móviles en la crianza. URL: https://www.scielo.cl/scielo.php?pid=S0718-50652024000100221&script=sci_arttext&tlng=es
+- GfK (2023). Chile3D (brochure) + síntesis externa. URLs: https://www.gfk.com/hubfs/Brouchure_CHILE3D2023.pdf y https://www.tourinnovacion.cl/actualidad/como-es-la-relacion-de-las-y-los-chilenos-con-su-celular/`;
+
+    document.getElementById('btnCopiar').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(citas);
+        const b = document.getElementById('btnCopiar');
+        const old = b.textContent; b.textContent = '✅ Copiado';
+        setTimeout(()=> b.textContent = old, 1300);
+      }catch(e){ alert('No se pudo copiar automáticamente. Selecciona y copia manualmente desde las Fuentes.'); }
+    });
+  </script>
+</body>
+</html>
